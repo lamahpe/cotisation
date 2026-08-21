@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotisations des Membres — Carnet de l'association</title>
+<meta name="description" content="Consultez l'état de votre cotisation et suivez le registre complet des membres de l'association.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Libre+Franklin:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS — palette inspirée du carnet de cotisation tamponné :
+   encre navy, papier parchemin, tampon or, encre verte (payé)
+   et encre rouille (impayé).
+   ============================================================ */
+:root{
+  --ink-900:#182544;
+  --ink-800:#22315A;
+  --ink-700:#334072;
+  --ink-500:#5B6690;
+  --ink-300:#9AA3C4;
+
+  --paper-000:#FFFFFF;
+  --paper-050:#FBF8F0;
+  --paper-100:#F3EEDD;
+  --paper-200:#E9E1C8;
+  --paper-300:#DDD3B4;
+
+  --gold-700:#8C6415;
+  --gold-500:#C0902E;
+  --gold-300:#DDB65E;
+  --gold-100:#F3E4C4;
+
+  --green-700:#245C41;
+  --green-500:#3B8161;
+  --green-100:#DCEEE3;
+
+  --rust-700:#93402C;
+  --rust-500:#C25A3F;
+  --rust-100:#F4DED6;
+
+  --shadow-sm: 0 1px 2px rgba(24,37,68,.06), 0 1px 1px rgba(24,37,68,.04);
+  --shadow-md: 0 6px 16px rgba(24,37,68,.10), 0 2px 6px rgba(24,37,68,.06);
+  --shadow-lg: 0 18px 40px rgba(24,37,68,.16), 0 4px 12px rgba(24,37,68,.08);
+
+  --radius-sm:10px;
+  --radius-md:16px;
+  --radius-lg:22px;
+  --radius-pill:999px;
+
+  --font-display:'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body:'Libre Franklin', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --bg-page:var(--paper-100);
+  --bg-surface:var(--paper-050);
+  --bg-surface-alt:var(--paper-000);
+  --bg-header:var(--ink-900);
+  --text-primary:var(--ink-900);
+  --text-secondary:var(--ink-700);
+  --text-muted:var(--ink-500);
+  --border-soft:var(--paper-300);
+  --border-strong:var(--ink-300);
+
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+
+:root[data-theme="dark"]{
+  --bg-page:#0F1526;
+  --bg-surface:#1A2140;
+  --bg-surface-alt:#1F2749;
+  --bg-header:#0B1020;
+  --text-primary:#F1ECDA;
+  --text-secondary:#C7CCE6;
+  --text-muted:#8D96BF;
+  --border-soft:#2C3660;
+  --border-strong:#3B4676;
+
+  --gold-100:#3A2E13;
+  --green-100:#173226;
+  --rust-100:#3A2119;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg-page:#0F1526;
+    --bg-surface:#1A2140;
+    --bg-surface-alt:#1F2749;
+    --bg-header:#0B1020;
+    --text-primary:#F1ECDA;
+    --text-secondary:#C7CCE6;
+    --text-muted:#8D96BF;
+    --border-soft:#2C3660;
+    --border-strong:#3B4676;
+    --gold-100:#3A2E13;
+    --green-100:#173226;
+    --rust-100:#3A2119;
+  }
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+[hidden]{display:none !important;}
+body{
+  margin:0;
+  background:var(--bg-page);
+  color:var(--text-primary);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .3s var(--ease-out), color .3s var(--ease-out);
+}
+img,svg{display:block;max-width:100%;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+a{color:inherit;}
+h1,h2,h3,p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+
+:focus-visible{
+  outline:2.5px solid var(--gold-500);
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+.container{
+  width:100%;
+  max-width:1180px;
+  margin-inline:auto;
+  padding-inline:24px;
+}
+
+@media (max-width:640px){
+  .container{padding-inline:16px;}
+}
+
+/* subtle paper grain, cheap & dependency-free */
+.grain{
+  position:absolute; inset:0; pointer-events:none;
+  background-image:radial-gradient(circle at 20% 30%, rgba(255,255,255,.05) 0, transparent 45%),
+                    radial-gradient(circle at 80% 70%, rgba(255,255,255,.04) 0, transparent 50%);
+}
+
+/* ============================================================
+   MOTION — reveal utilities (respecte prefers-reduced-motion)
+   ============================================================ */
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(14px);}
+  to{opacity:1; transform:translateY(0);}
+}
+@keyframes stampIn{
+  from{opacity:0; transform:scale(.72) rotate(var(--stamp-rot,0deg));}
+  to{opacity:1; transform:scale(1) rotate(var(--stamp-rot,0deg));}
+}
+@keyframes popIn{
+  from{opacity:0; transform:translateY(8px) scale(.98);}
+  to{opacity:1; transform:translateY(0) scale(1);}
+}
+.reveal{animation:fadeUp .6s var(--ease-out) both;}
+.reveal-1{animation-delay:.05s;}
+.reveal-2{animation-delay:.12s;}
+.reveal-3{animation-delay:.19s;}
+.reveal-4{animation-delay:.26s;}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.site-header{
+  position:relative;
+  background:var(--bg-header);
+  color:var(--paper-050);
+  overflow:hidden;
+  padding-block:44px 56px;
+}
+.header-row{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+}
+.brand{
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+}
+.seal{
+  flex:none;
+  width:52px;height:52px;
+  color:var(--gold-300);
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.35));
+}
+.brand-eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--gold-300);
+  margin-bottom:6px;
+}
+.brand-title{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(28px, 4vw, 40px);
+  line-height:1.08;
+  color:var(--paper-050);
+  letter-spacing:-.01em;
+}
+.brand-subtitle{
+  margin-top:10px;
+  font-size:14.5px;
+  color:#C9CFE8;
+  max-width:46ch;
+}
+.brand-subtitle strong{color:var(--paper-050); font-weight:600;}
+
+.theme-toggle{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;height:42px;
+  border-radius:var(--radius-pill);
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);
+  color:var(--paper-050);
+  transition:background .2s var(--ease-out), transform .2s var(--ease-out);
+}
+.theme-toggle:hover{background:rgba(255,255,255,.14); transform:translateY(-1px);}
+.theme-toggle svg{width:19px;height:19px;}
+.theme-toggle .icon-moon{display:none;}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:none;}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:block;}
+
+/* ============================================================
+   SECTION CHROME (eyebrow + title, reused)
+   ============================================================ */
+.section{padding-block:52px;}
+.section-head{margin-bottom:26px;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--gold-700);
+  font-weight:600;
+  margin-bottom:8px;
+}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(22px, 2.6vw, 28px);
+  font-weight:600;
+  color:var(--text-primary);
+}
+.section-sub{margin-top:6px; color:var(--text-secondary); font-size:14.5px; max-width:60ch;}
+
+.divider{
+  border:none;
+  border-top:1px dashed var(--border-soft);
+  margin:0;
+}
+
+/* ============================================================
+   SEARCH — "retrouvez votre fiche"
+   ============================================================ */
+.search-card{
+  background:var(--bg-surface);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-lg);
+  padding:28px;
+  box-shadow:var(--shadow-md);
+  position:relative;
+}
+.search-form{
+  display:flex;
+  gap:10px;
+  position:relative;
+}
+.search-field{
+  flex:1;
+  position:relative;
+}
+.search-field svg{
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  width:19px;height:19px; color:var(--text-muted); pointer-events:none;
+}
+#member-search{
+  width:100%;
+  padding:14px 16px 14px 46px;
+  border-radius:var(--radius-pill);
+  border:1.5px solid var(--border-soft);
+  background:var(--bg-surface-alt);
+  color:var(--text-primary);
+  font-size:15.5px;
+  transition:border-color .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+#member-search::placeholder{color:var(--text-muted);}
+#member-search:focus{
+  outline:none;
+  border-color:var(--gold-500);
+  box-shadow:0 0 0 4px var(--gold-100);
+}
+.search-submit{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:0 22px;
+  border-radius:var(--radius-pill);
+  border:none;
+  background:var(--ink-900);
+  color:var(--paper-050);
+  font-weight:600;
+  font-size:14.5px;
+  transition:transform .16s var(--ease-out), background .16s var(--ease-out), box-shadow .16s var(--ease-out);
+  box-shadow:var(--shadow-sm);
+}
+.search-submit:hover{background:var(--ink-800); transform:translateY(-1px); box-shadow:var(--shadow-md);}
+.search-submit:active{transform:translateY(0) scale(.98);}
+.search-submit svg{width:16px;height:16px;}
+
+.suggestions{
+  position:absolute;
+  left:0; right:96px; top:calc(100% + 8px);
+  background:var(--bg-surface-alt);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  z-index:20;
+  display:none;
+}
+.suggestions.open{display:block;}
+.suggestions li{
+  padding:11px 16px;
+  font-size:14.5px;
+  cursor:pointer;
+  border-bottom:1px solid var(--border-soft);
+  transition:background .12s var(--ease-out);
+}
+.suggestions li:last-child{border-bottom:none;}
+.suggestions li:hover,
+.suggestions li.active{background:var(--gold-100); color:var(--gold-700); font-weight:600;}
+
+@media (max-width:560px){
+  .search-form{flex-direction:column;}
+  .suggestions{right:0;}
+  .search-submit{justify-content:center; padding:13px 22px;}
+}
+
+/* ============================================================
+   RESULT AREA
+   ============================================================ */
+.result-area{margin-top:22px;}
+
+.empty-hint{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:10px; padding:34px 20px; color:var(--text-muted);
+}
+.empty-hint svg{width:38px;height:38px; color:var(--border-strong); margin-bottom:2px;}
+.empty-hint p{font-size:14px; max-width:36ch;}
+
+.not-found{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:12px; padding:36px 20px;
+  background:var(--rust-100);
+  border:1px solid color-mix(in srgb, var(--rust-500) 35%, transparent);
+  border-radius:var(--radius-lg);
+}
+.not-found svg{width:34px;height:34px; color:var(--rust-700);}
+.not-found strong{font-size:16px; color:var(--rust-700); font-family:var(--font-body); font-weight:700;}
+.not-found span{font-size:14px; color:var(--text-secondary);}
+
+/* Member card ("carte de membre") */
+.member-card{
+  background:var(--bg-surface);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+.member-head{
+  padding:26px 28px 22px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  border-bottom:1px dashed var(--border-soft);
+}
+.member-name{
+  font-family:var(--font-display);
+  font-size:clamp(22px, 3vw, 27px);
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+.status-pill{
+  display:inline-flex; align-items:center; gap:7px;
+  padding:8px 16px;
+  border-radius:var(--radius-pill);
+  font-size:13px; font-weight:700;
+  letter-spacing:.02em;
+}
+.status-pill svg{width:14px;height:14px;}
+.status-pill.ok{background:var(--green-100); color:var(--green-700);}
+.status-pill.late{background:var(--rust-100); color:var(--rust-700);}
+
+.member-stats{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:1px;
+  background:var(--border-soft);
+}
+.stat{
+  background:var(--bg-surface);
+  padding:18px 22px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.stat-value{
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:22px;
+  color:var(--text-primary);
+}
+.stat-value.accent-green{color:var(--green-700);}
+.stat-value.accent-rust{color:var(--rust-700);}
+.stat-label{font-size:12.5px; color:var(--text-muted); font-weight:500;}
+@media (max-width:560px){ .member-stats{grid-template-columns:1fr;} }
+
+.stamps-wrap{padding:24px 28px 28px;}
+.stamps-title{
+  font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--text-muted); margin-bottom:16px;
+}
+.stamp-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(146px, 1fr));
+  gap:12px;
+}
+.stamp-tile{
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-md);
+  padding:14px 12px;
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:9px;
+  background:var(--bg-surface-alt);
+  animation:stampIn .5s var(--ease-out) both;
+  transition:transform .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+.stamp-tile:hover{transform:translateY(-2px); box-shadow:var(--shadow-sm);}
+.stamp-tile.paid{border-color:color-mix(in srgb, var(--green-500) 30%, var(--border-soft));}
+.stamp-tile.unpaid{border-style:dashed;}
+
+.stamp-mark{
+  width:46px;height:46px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transform:rotate(var(--stamp-rot,0deg));
+}
+.stamp-mark svg{width:22px;height:22px;}
+.stamp-tile.paid .stamp-mark{
+  background:radial-gradient(circle at 35% 30%, var(--green-500), var(--green-700));
+  color:#fff;
+  box-shadow:0 3px 8px rgba(36,92,65,.35), inset 0 0 0 3px rgba(255,255,255,.18);
+}
+.stamp-tile.unpaid .stamp-mark{
+  border:2px dashed var(--rust-500);
+  color:var(--rust-500);
+  opacity:.75;
+}
+.stamp-month{font-size:13.5px; font-weight:600; color:var(--text-primary);}
+.stamp-status{
+  font-family:var(--font-mono);
+  font-size:11.5px; font-weight:700; letter-spacing:.04em;
+  padding:3px 9px; border-radius:var(--radius-pill);
+}
+.stamp-tile.paid .stamp-status{background:var(--green-100); color:var(--green-700);}
+.stamp-tile.unpaid .stamp-status{background:var(--rust-100); color:var(--rust-700);}
+
+/* ============================================================
+   TREASURER — toolbar + table
+   ============================================================ */
+.treasurer-section{
+  background:var(--bg-surface);
+  border-top:1px solid var(--border-soft);
+  border-bottom:1px solid var(--border-soft);
+}
+
+.treasurer-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+}
+.lock-btn{
+  flex:none;
+  display:inline-flex; align-items:center; gap:7px;
+  padding:9px 16px;
+  border-radius:var(--radius-pill);
+  border:1px solid var(--border-soft);
+  background:var(--bg-surface-alt);
+  color:var(--text-secondary);
+  font-size:13px; font-weight:600;
+  transition:all .15s var(--ease-out);
+}
+.lock-btn:hover{background:var(--rust-100); color:var(--rust-700); border-color:transparent;}
+.lock-btn svg{width:15px;height:15px;}
+
+.treasurer-gate{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:8px;
+  max-width:420px;
+  margin-inline:auto;
+  padding:44px 28px;
+  background:var(--bg-surface-alt);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+.treasurer-gate svg{width:34px;height:34px; color:var(--gold-500); margin-bottom:6px;}
+.gate-title{font-family:var(--font-display); font-size:19px; font-weight:600; color:var(--text-primary);}
+.gate-sub{font-size:13.5px; color:var(--text-secondary); max-width:34ch;}
+.gate-form{
+  display:flex; gap:8px;
+  margin-top:14px;
+  width:100%;
+}
+.gate-form input{
+  flex:1;
+  min-width:0;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  border:1.5px solid var(--border-soft);
+  background:var(--bg-page);
+  color:var(--text-primary);
+  font-size:14.5px;
+  letter-spacing:.04em;
+  text-align:center;
+}
+.gate-form input:focus{
+  outline:none; border-color:var(--gold-500); box-shadow:0 0 0 4px var(--gold-100);
+}
+.gate-form button{
+  flex:none;
+  padding:0 18px;
+  border-radius:var(--radius-sm);
+  border:none;
+  background:var(--ink-900);
+  color:var(--paper-050);
+  font-weight:600;
+  font-size:13.5px;
+  transition:background .15s var(--ease-out), transform .15s var(--ease-out);
+}
+.gate-form button:hover{background:var(--ink-800); transform:translateY(-1px);}
+.gate-error{
+  font-size:13px; font-weight:600; color:var(--rust-700);
+  margin-top:4px;
+}
+@media (max-width:480px){
+  .treasurer-head{flex-direction:column;}
+  .gate-form{flex-direction:column;}
+}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:22px;
+}
+.toolbar-field{
+  position:relative;
+  flex:1 1 220px;
+}
+.toolbar-field svg{
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+  width:16px;height:16px; color:var(--text-muted); pointer-events:none;
+}
+.toolbar input[type="text"]{
+  width:100%;
+  padding:11px 14px 11px 38px;
+  border-radius:var(--radius-sm);
+  border:1.5px solid var(--border-soft);
+  background:var(--bg-surface-alt);
+  font-size:14px;
+}
+.toolbar select{
+  padding:11px 34px 11px 14px;
+  border-radius:var(--radius-sm);
+  border:1.5px solid var(--border-soft);
+  background:var(--bg-surface-alt);
+  font-size:14px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6690' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  flex:1 1 170px;
+}
+.toolbar input:focus,.toolbar select:focus{
+  outline:none; border-color:var(--gold-500); box-shadow:0 0 0 4px var(--gold-100);
+}
+.table-scroll{
+  overflow-x:auto;
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  -webkit-overflow-scrolling:touch;
+}
+table.ledger{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:820px;
+  background:var(--bg-surface-alt);
+}
+table.ledger thead th{
+  position:sticky; top:0; z-index:2;
+  background:var(--ink-900);
+  color:var(--paper-050);
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-weight:600;
+  padding:13px 12px;
+  text-align:center;
+  white-space:nowrap;
+}
+table.ledger thead th:first-child{
+  text-align:left; position:sticky; left:0; z-index:3;
+}
+table.ledger thead th.th-name{text-align:left;}
+table.ledger thead th button{
+  background:none;border:none;color:inherit;font:inherit;
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;
+  text-transform:inherit; letter-spacing:inherit; padding:0;
+}
+table.ledger thead th button svg{width:12px;height:12px;opacity:.7;}
+
+table.ledger tbody td{
+  padding:12px;
+  text-align:center;
+  font-size:13.5px;
+  border-bottom:1px solid var(--border-soft);
+  white-space:nowrap;
+}
+table.ledger tbody tr:last-child td{border-bottom:none;}
+table.ledger tbody td.td-name{
+  text-align:left;
+  position:sticky; left:0; z-index:1;
+  background:var(--bg-surface-alt);
+  font-weight:600;
+  font-family:var(--font-body);
+  box-shadow:2px 0 4px rgba(0,0,0,.04);
+  isolation:isolate;
+  will-change:transform;
+}
+table.ledger tbody tr{background:var(--bg-surface-alt); transition:background .15s var(--ease-out);}
+table.ledger tbody tr:nth-child(even){background:var(--bg-surface);}
+table.ledger tbody tr:nth-child(even) td.td-name{background:var(--bg-surface);}
+table.ledger tbody tr:hover{background:var(--gold-100);}
+table.ledger tbody tr:hover td.td-name{background:var(--gold-100);}
+
+.name-row{display:flex; align-items:center; gap:9px;}
+.status-dot{
+  flex:none; width:9px;height:9px;border-radius:50%;
+  box-shadow:0 0 0 3px transparent;
+}
+.status-dot.ok{background:var(--green-500);}
+.status-dot.late{background:var(--rust-500);}
+
+.cell-yes,.cell-no{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:26px;height:26px; border-radius:50%;
+  font-size:12px;
+}
+.cell-yes{background:var(--green-100); color:var(--green-700);}
+.cell-no{background:var(--rust-100); color:var(--rust-700); opacity:.75;}
+.cell-yes svg,.cell-no svg{width:13px;height:13px;}
+
+.td-total{font-family:var(--font-mono); font-weight:700;}
+.td-months{font-family:var(--font-mono); color:var(--text-secondary);}
+
+.row-action{
+  border:1px solid var(--border-soft);
+  background:var(--bg-surface-alt);
+  color:var(--text-secondary);
+  font-size:12px; font-weight:600;
+  padding:6px 12px;
+  border-radius:var(--radius-pill);
+  transition:all .15s var(--ease-out);
+  white-space:nowrap;
+}
+.row-action:hover{background:var(--ink-900); color:var(--paper-050); border-color:var(--ink-900);}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-footer{
+  padding-block:32px;
+  text-align:center;
+}
+.site-footer p{font-size:12.5px; color:var(--text-muted); line-height:1.7;}
+.site-footer strong{color:var(--text-secondary);}
+
+.sr-only{
+  position:absolute; width:1px;height:1px;
+  padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+.popin{animation:popIn .4s var(--ease-out) both;}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="container header-row">
+    <div class="brand reveal">
+      <svg class="seal" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+        <circle cx="26" cy="26" r="24" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="26" cy="26" r="18.5" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3.2"/>
+        <path d="M17 27.5L23 33L35.5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="brand-eyebrow">Carnet de cotisation</div>
+        <h1 class="brand-title">Cotisations des membres</h1>
+        <p class="brand-subtitle">Saison <strong>juin → décembre 2026</strong>. Recherchez votre nom pour consulter votre fiche personnelle.</p>
+      </div>
+    </div>
+    <button class="theme-toggle reveal" id="theme-toggle" type="button" aria-label="Basculer le thème clair / sombre">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= MEMBER SEARCH ================= -->
+  <section class="section container" id="recherche">
+    <div class="section-head reveal">
+      <div class="eyebrow">Espace membre</div>
+      <h2 class="section-title">Retrouvez votre fiche</h2>
+      <p class="section-sub">Entrez votre nom complet pour consulter le détail de votre cotisation mensuelle.</p>
+    </div>
+
+    <div class="search-card reveal reveal-1">
+      <form class="search-form" id="search-form" autocomplete="off">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="member-search" placeholder="Entrez votre nom complet..." aria-label="Nom complet du membre" aria-expanded="false" role="combobox" aria-controls="suggestions" aria-autocomplete="list">
+          <ul class="suggestions" id="suggestions" role="listbox"></ul>
+        </div>
+        <button type="submit" class="search-submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.3-4.3"/></svg>
+          Rechercher
+        </button>
+      </form>
+
+      <div class="result-area" id="result-area" aria-live="polite">
+        <div class="empty-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H20"/><path d="M8 7h8M8 10.5h8M8 14h5"/></svg>
+          <p>Votre fiche de cotisation apparaîtra ici dès que votre nom sera reconnu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider container">
+
+  <!-- ================= TREASURER SPACE ================= -->
+  <section class="treasurer-section" id="tresorier">
+    <div class="section container">
+      <div class="section-head reveal treasurer-head">
+        <div>
+          <div class="eyebrow">Espace trésorier</div>
+          <h2 class="section-title">Registre complet des membres</h2>
+          <p class="section-sub">Réservé au trésorier — recherchez, filtrez et triez l'ensemble des cotisations.</p>
+        </div>
+        <button type="button" class="lock-btn" id="lock-btn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          Verrouiller
+        </button>
+      </div>
+
+      <!-- Portail d'accès : le registre ne s'affiche qu'après saisie du code trésorier -->
+      <div class="treasurer-gate reveal reveal-1" id="treasurer-gate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <p class="gate-title">Section réservée au trésorier</p>
+        <p class="gate-sub">Saisissez le code d'accès pour consulter le registre complet des membres.</p>
+        <form class="gate-form" id="gate-form" autocomplete="off">
+          <input type="password" id="gate-code" placeholder="Code d'accès" aria-label="Code d'accès trésorier" inputmode="text">
+          <button type="submit">Déverrouiller</button>
+        </form>
+        <p class="gate-error" id="gate-error" hidden>Code incorrect. Réessayez.</p>
+      </div>
+
+      <div class="treasurer-content" id="treasurer-content" hidden>
+        <div class="toolbar reveal reveal-1">
+          <div class="toolbar-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="table-search" placeholder="Rechercher un membre...">
+          </div>
+          <select id="table-filter" aria-label="Filtrer les membres">
+            <option value="all">Tous les membres</option>
+            <option value="ok">À jour</option>
+            <option value="late">En retard</option>
+          </select>
+          <select id="table-sort" aria-label="Trier les membres">
+            <option value="name-asc">Nom (A → Z)</option>
+            <option value="name-desc">Nom (Z → A)</option>
+            <option value="total-desc">Total payé (décroissant)</option>
+            <option value="total-asc">Total payé (croissant)</option>
+            <option value="months-desc">Mois payés (décroissant)</option>
+          </select>
+        </div>
+
+        <div class="table-scroll reveal reveal-2">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th class="th-name">
+                  <button type="button" data-sort="name">Nom complet</button>
+                </th>
+                <th>Juin</th>
+                <th>Juillet</th>
+                <th>Août</th>
+                <th>Septembre</th>
+                <th>Octobre</th>
+                <th>Novembre</th>
+                <th>Décembre</th>
+                <th>
+                  <button type="button" data-sort="total">Total payé</button>
+                </th>
+                <th>
+                  <button type="button" data-sort="months">Mois payés</button>
+                </th>
+                <th><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"><!-- injecté en JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Données extraites de <strong>cotisation.xlsx</strong> — cotisations dues du 1<sup>er</sup> juin au 31 décembre 2026.<br>
+        Statut « à jour » calculé sur les mois déjà entamés à la date de consultation (<strong id="footer-date">—</strong>).
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     1) DONNÉES — extraites telles quelles de cotisation.xlsx
+        (feuille "Feuil1", lignes 5 à 22). Ne pas inventer de
+        membre ou de paiement ici : ce tableau doit toujours
+        refléter le fichier Excel source.
+     ============================================================ */
+  var MEMBERS_RAW = [
+    {"name":"LAMAH Pe","months":{"juin":true,"juillet":true,"aout":true,"septembre":true,"octobre":true,"novembre":true,"decembre":false},"total":30.0},
+    {"name":"Laye sekou","months":{"juin":true,"juillet":true,"aout":true,"septembre":true,"octobre":true,"novembre":true,"decembre":false},"total":30.0},
+    {"name":"Alseny SYLLA","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"Francis KNOMOU","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"Houssainatou","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"Mamadou hamidou","months":{"juin":true,"juillet":true,"aout":true,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":15.0},
+    {"name":"Karima sow","months":{"juin":true,"juillet":false,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":5.0},
+    {"name":"francedy condé","months":{"juin":true,"juillet":true,"aout":true,"septembre":true,"octobre":true,"novembre":true,"decembre":true},"total":30.0},
+    {"name":"Fatoumata Diallo","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"iliassou Baldé","months":{"juin":true,"juillet":false,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":5.0},
+    {"name":"Moctar mamadi Diallo","months":{"juin":true,"juillet":true,"aout":true,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":15.0},
+    {"name":"Alpha oumar Barry","months":{"juin":true,"juillet":true,"aout":true,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":15.0},
+    {"name":"Mariama Dalanda","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"mamadou oury diallo","months":{"juin":true,"juillet":true,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":10.0},
+    {"name":"Aissata sy Diallo","months":{"juin":true,"juillet":false,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":5.0},
+    {"name":"MAMAdou Saliou Diallo","months":{"juin":true,"juillet":false,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":5.0},
+    {"name":"Koita Balla","months":{"juin":true,"juillet":false,"aout":false,"septembre":false,"octobre":false,"novembre":false,"decembre":false},"total":5.0},
+    {"name":"Cherif Haidara","months":{"juin":true,"juillet":true,"aout":true,"septembre":true,"octobre":false,"novembre":false,"decembre":false},"total":20.0}
+  ];
+
+  var MONTHS = [
+    {key:"juin",      label:"Juin",      short:"Juin",   year:2026, monthIndex:5},
+    {key:"juillet",   label:"Juillet",   short:"Juil.",  year:2026, monthIndex:6},
+    {key:"aout",      label:"Août",      short:"Août",   year:2026, monthIndex:7},
+    {key:"septembre", label:"Septembre", short:"Sept.",  year:2026, monthIndex:8},
+    {key:"octobre",   label:"Octobre",   short:"Oct.",   year:2026, monthIndex:9},
+    {key:"novembre",  label:"Novembre",  short:"Nov.",   year:2026, monthIndex:10},
+    {key:"decembre",  label:"Décembre",  short:"Déc.",   year:2026, monthIndex:11}
+  ];
+
+  var TODAY = new Date();
+  var CURRENCY = new Intl.NumberFormat("fr-FR", {style:"currency", currency:"EUR", maximumFractionDigits:0});
+
+  function isMonthElapsed(m){
+    return new Date(m.year, m.monthIndex, 1) <= TODAY;
+  }
+  var ELAPSED_MONTHS = MONTHS.filter(isMonthElapsed);
+
+  /* ============================================================
+     2) ENRICHISSEMENT — dérive les statistiques par membre
+        (rien n'est inventé : tout est calculé depuis MEMBERS_RAW)
+     ============================================================ */
+  function enrichMember(m){
+    var paidCount = 0;
+    MONTHS.forEach(function(mo){ if(m.months[mo.key]) paidCount++; });
+
+    var upToDate = ELAPSED_MONTHS.every(function(mo){ return !!m.months[mo.key]; });
+
+    return {
+      name: m.name.replace(/\s+/g," ").trim(),
+      months: m.months,
+      total: m.total,
+      monthsPaid: paidCount,
+      monthsUnpaid: MONTHS.length - paidCount,
+      upToDate: upToDate
+    };
+  }
+
+  var MEMBERS = MEMBERS_RAW.map(enrichMember);
+
+  function normalize(str){
+    return str
+      .toString()
+      .normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .toLowerCase()
+      .replace(/\s+/g," ")
+      .trim();
+  }
+
+  var ICONS = {
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2L12 3Z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="17" r=".2" fill="currentColor" stroke-width="2.4"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.3-4.3"/></svg>'
+  };
+
+  /* ============================================================
+     3) RECHERCHE MEMBRE
+     ============================================================ */
+  var searchInput = document.getElementById("member-search");
+  var searchForm = document.getElementById("search-form");
+  var suggestionsEl = document.getElementById("suggestions");
+  var resultArea = document.getElementById("result-area");
+  var activeSuggestion = -1;
+
+  function findExact(query){
+    var n = normalize(query);
+    if(!n) return null;
+    for(var i=0;i<MEMBERS.length;i++){
+      if(normalize(MEMBERS[i].name) === n) return MEMBERS[i];
+    }
+    return null;
+  }
+
+  function findPartial(query){
+    var n = normalize(query);
+    if(!n) return [];
+    return MEMBERS.filter(function(m){ return normalize(m.name).indexOf(n) !== -1; });
+  }
+
+  function renderMemberCard(m){
+    var badge = m.upToDate
+      ? '<span class="status-pill ok">' + ICONS.check + ' À jour</span>'
+      : '<span class="status-pill late">' + ICONS.alert + ' Cotisation en retard</span>';
+
+    var stamps = MONTHS.map(function(mo, i){
+      var paid = !!m.months[mo.key];
+      var rot = (i % 2 === 0 ? -3 : 3) + (i * 0.6);
+      return '' +
+        '<div class="stamp-tile ' + (paid ? "paid" : "unpaid") + '" style="--stamp-rot:' + rot + 'deg; animation-delay:' + (i*0.05) + 's">' +
+          '<div class="stamp-mark">' + (paid ? ICONS.check : ICONS.cross) + '</div>' +
+          '<div class="stamp-month">' + mo.label + ' 2026</div>' +
+          '<div class="stamp-status">' + (paid ? "✓ YES" : "✕ NO") + '</div>' +
+        '</div>';
+    }).join("");
+
+    resultArea.innerHTML = '' +
+      '<div class="member-card popin">' +
+        '<div class="member-head">' +
+          '<h3 class="member-name">' + escapeHtml(m.name) + '</h3>' +
+          badge +
+        '</div>' +
+        '<div class="member-stats">' +
+          '<div class="stat"><div class="stat-value">' + CURRENCY.format(m.total) + '</div><div class="stat-label">Somme totale payée</div></div>' +
+          '<div class="stat"><div class="stat-value accent-green">' + m.monthsPaid + ' / ' + MONTHS.length + '</div><div class="stat-label">Mois payés</div></div>' +
+          '<div class="stat"><div class="stat-value accent-rust">' + m.monthsUnpaid + '</div><div class="stat-label">Mois non payés</div></div>' +
+        '</div>' +
+        '<div class="stamps-wrap">' +
+          '<div class="stamps-title">Suivi mois par mois</div>' +
+          '<div class="stamp-grid">' + stamps + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderNotFound(){
+    resultArea.innerHTML = '' +
+      '<div class="not-found popin">' +
+        ICONS.alert +
+        '<strong>Aucun membre trouvé.</strong>' +
+        '<span>Vérifiez l\'orthographe de votre nom.</span>' +
+      '</div>';
+  }
+
+  function renderEmptyHint(){
+    resultArea.innerHTML = '' +
+      '<div class="empty-hint">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H20"/><path d="M8 7h8M8 10.5h8M8 14h5"/></svg>' +
+        '<p>Votre fiche de cotisation apparaîtra ici dès que votre nom sera reconnu.</p>' +
+      '</div>';
+  }
+
+  function escapeHtml(str){
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function closeSuggestions(){
+    suggestionsEl.classList.remove("open");
+    suggestionsEl.innerHTML = "";
+    activeSuggestion = -1;
+    searchInput.setAttribute("aria-expanded","false");
+  }
+
+  function openSuggestions(matches){
+    if(!matches.length){ closeSuggestions(); return; }
+    suggestionsEl.innerHTML = matches.slice(0,8).map(function(m,i){
+      return '<li role="option" data-index="' + i + '">' + escapeHtml(m.name) + '</li>';
+    }).join("");
+    suggestionsEl.classList.add("open");
+    searchInput.setAttribute("aria-expanded","true");
+    activeSuggestion = -1;
+  }
+
+  searchInput.addEventListener("input", function(){
+    var q = searchInput.value;
+    if(!q.trim()){ closeSuggestions(); renderEmptyHint(); return; }
+    var matches = findPartial(q);
+    openSuggestions(matches);
+  });
+
+  searchInput.addEventListener("keydown", function(e){
+    var items = suggestionsEl.querySelectorAll("li");
+    if(e.key === "ArrowDown" && items.length){
+      e.preventDefault();
+      activeSuggestion = Math.min(activeSuggestion+1, items.length-1);
+      updateActiveSuggestion(items);
+    } else if(e.key === "ArrowUp" && items.length){
+      e.preventDefault();
+      activeSuggestion = Math.max(activeSuggestion-1, 0);
+      updateActiveSuggestion(items);
+    } else if(e.key === "Escape"){
+      closeSuggestions();
+    } else if(e.key === "Enter"){
+      if(activeSuggestion > -1 && items[activeSuggestion]){
+        e.preventDefault();
+        selectMemberByName(items[activeSuggestion].textContent);
+      }
+    }
+  });
+
+  function updateActiveSuggestion(items){
+    items.forEach(function(li,i){ li.classList.toggle("active", i===activeSuggestion); });
+    if(activeSuggestion > -1){ searchInput.value = items[activeSuggestion].textContent; }
+  }
+
+  suggestionsEl.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    selectMemberByName(li.textContent);
+  });
+
+  function selectMemberByName(name){
+    searchInput.value = name;
+    closeSuggestions();
+    var m = findExact(name);
+    if(m){ renderMemberCard(m); } else { renderNotFound(); }
+  }
+
+  searchForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = searchInput.value;
+    closeSuggestions();
+    if(!q.trim()){ renderEmptyHint(); return; }
+    var exact = findExact(q);
+    if(exact){ renderMemberCard(exact); return; }
+    var partial = findPartial(q);
+    if(partial.length === 1){ renderMemberCard(partial[0]); return; }
+    renderNotFound();
+  });
+
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".search-field")){ closeSuggestions(); }
+  });
+
+  /* jump-to-fiche from the treasurer table */
+  function viewMemberFromTable(name){
+    searchInput.value = name;
+    var m = findExact(name);
+    if(m){ renderMemberCard(m); } else { renderNotFound(); }
+    document.getElementById("recherche").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ============================================================
+     4) ESPACE TRÉSORIER — recherche / filtre / tri du registre
+     ============================================================ */
+  var tableSearch = document.getElementById("table-search");
+  var tableFilter = document.getElementById("table-filter");
+  var tableSort = document.getElementById("table-sort");
+  var tableBody = document.getElementById("table-body");
+  var currentSort = {key:"name", dir:"asc"};
+
+  function getFilteredSorted(){
+    var q = normalize(tableSearch.value);
+    var status = tableFilter.value;
+
+    var list = MEMBERS.filter(function(m){
+      var matchesQuery = !q || normalize(m.name).indexOf(q) !== -1;
+      var matchesStatus = status === "all" || (status === "ok" ? m.upToDate : !m.upToDate);
+      return matchesQuery && matchesStatus;
+    });
+
+    var sortVal = tableSort.value;
+    var sorters = {
+      "name-asc":   function(a,b){ return a.name.localeCompare(b.name, "fr", {sensitivity:"base"}); },
+      "name-desc":  function(a,b){ return b.name.localeCompare(a.name, "fr", {sensitivity:"base"}); },
+      "total-desc": function(a,b){ return b.total - a.total; },
+      "total-asc":  function(a,b){ return a.total - b.total; },
+      "months-desc":function(a,b){ return b.monthsPaid - a.monthsPaid; }
+    };
+    list.sort(sorters[sortVal] || sorters["name-asc"]);
+    return list;
+  }
+
+  function renderTable(){
+    var list = getFilteredSorted();
+
+    if(!list.length){
+      tableBody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:28px; color:var(--text-muted);">Aucun membre ne correspond à ces critères.</td></tr>';
+      return;
+    }
+
+    tableBody.innerHTML = list.map(function(m){
+      var monthCells = MONTHS.map(function(mo){
+        var paid = !!m.months[mo.key];
+        return '<td><span class="' + (paid ? "cell-yes" : "cell-no") + '" title="' + mo.label + ' 2026 — ' + (paid ? "payé" : "non payé") + '">' + (paid ? ICONS.check : ICONS.cross) + '</span></td>';
+      }).join("");
+
+      return '' +
+        '<tr>' +
+          '<td class="td-name">' +
+            '<span class="name-row">' +
+              '<span class="status-dot ' + (m.upToDate ? "ok" : "late") + '" title="' + (m.upToDate ? "À jour" : "En retard") + '"></span>' +
+              escapeHtml(m.name) +
+            '</span>' +
+          '</td>' +
+          monthCells +
+          '<td class="td-total">' + CURRENCY.format(m.total) + '</td>' +
+          '<td class="td-months">' + m.monthsPaid + '/' + MONTHS.length + '</td>' +
+          '<td><button type="button" class="row-action" data-name="' + escapeHtml(m.name) + '">Voir la fiche</button></td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  tableSearch.addEventListener("input", renderTable);
+  tableFilter.addEventListener("change", renderTable);
+  tableSort.addEventListener("change", renderTable);
+
+  tableBody.addEventListener("click", function(e){
+    var btn = e.target.closest(".row-action");
+    if(!btn) return;
+    viewMemberFromTable(btn.getAttribute("data-name"));
+  });
+
+  document.querySelectorAll("th button[data-sort]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.getAttribute("data-sort");
+      var map = {name:"name-asc", total:"total-desc", months:"months-desc"};
+      if(key === "name" && tableSort.value === "name-asc") map.name = "name-desc";
+      tableSort.value = map[key];
+      renderTable();
+    });
+  });
+
+  /* ============================================================
+     4b) PORTAIL D'ACCÈS TRÉSORIER
+        Le registre complet est confidentiel : il ne doit pas être
+        visible par un simple membre. Ce code n'offre pas une vraie
+        sécurité (les données restent dans le fichier), mais évite
+        qu'un visiteur tombe par hasard sur les cotisations d'autrui.
+        → Pour changer le code, modifiez TREASURER_CODE ci-dessous.
+     ============================================================ */
+  var TREASURER_CODE = "TRESOR2026";
+  var UNLOCK_KEY = "cotisation-treasurer-unlocked";
+
+  var treasurerGate = document.getElementById("treasurer-gate");
+  var treasurerContent = document.getElementById("treasurer-content");
+  var gateForm = document.getElementById("gate-form");
+  var gateCode = document.getElementById("gate-code");
+  var gateError = document.getElementById("gate-error");
+  var lockBtn = document.getElementById("lock-btn");
+
+  function unlockTreasurer(persist){
+    treasurerGate.hidden = true;
+    treasurerContent.hidden = false;
+    lockBtn.hidden = false;
+    gateError.hidden = true;
+    renderTable();
+    if(persist){ localStorage.setItem(UNLOCK_KEY, "1"); }
+  }
+
+  function lockTreasurer(){
+    treasurerContent.hidden = true;
+    treasurerGate.hidden = false;
+    lockBtn.hidden = true;
+    gateCode.value = "";
+    localStorage.removeItem(UNLOCK_KEY);
+    gateCode.focus();
+  }
+
+  gateForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(normalize(gateCode.value) === normalize(TREASURER_CODE)){
+      unlockTreasurer(true);
+    } else {
+      gateError.hidden = false;
+      gateCode.value = "";
+      gateCode.focus();
+    }
+  });
+
+  lockBtn.addEventListener("click", lockTreasurer);
+
+  if(localStorage.getItem(UNLOCK_KEY) === "1"){
+    unlockTreasurer(false);
+  }
+
+  /* ============================================================
+     5) THÈME CLAIR / SOMBRE
+     ============================================================ */
+  var themeToggle = document.getElementById("theme-toggle");
+  var savedTheme = localStorage.getItem("cotisation-theme");
+  if(savedTheme){ document.documentElement.setAttribute("data-theme", savedTheme); }
+
+  themeToggle.addEventListener("click", function(){
+    var current = document.documentElement.getAttribute("data-theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var effectiveCurrent = current || (prefersDark ? "dark" : "light");
+    var next = effectiveCurrent === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("cotisation-theme", next);
+  });
+
+  /* ============================================================
+     6) INIT
+     ============================================================ */
+  document.getElementById("footer-date").textContent = TODAY.toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+
+})();
+</script>
+</body>
+</html>
